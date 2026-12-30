@@ -1,0 +1,34 @@
+{
+  "task_id": "b4-harbor-payment-capacity-p17908",
+  "order_id": 17908,
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Composite Covering Indexes & O(1)-SQL Multi-Row Batch Clearing",
+      "depends_on": [],
+      "checkpoint": "milestones/checkpoints/check_m1.py",
+      "tests": ["test_13", "test_14", "test_15", "test_16", "test_17", "test_18"]
+    },
+    {
+      "id": "M2",
+      "title": "Incremental Materialized Rollup Ledger & Integer-Cent Conservation Audit",
+      "depends_on": ["M1"],
+      "checkpoint": "milestones/checkpoints/check_m2.py",
+      "tests": ["test_19", "test_20", "test_21", "test_22", "test_23", "test_24"]
+    },
+    {
+      "id": "M3",
+      "title": "VirtualClock Tiered Token-Bucket Admission Controller",
+      "depends_on": ["M1"],
+      "checkpoint": "milestones/checkpoints/check_m3.py",
+      "tests": ["test_25", "test_26", "test_27", "test_28", "test_29", "test_30"]
+    },
+    {
+      "id": "M4",
+      "title": "16-Thread Concurrent Capacity Stress Probe & SQL-Budget Telemetry",
+      "depends_on": ["M2", "M3"],
+      "checkpoint": "milestones/checkpoints/check_m4.py",
+      "tests": ["test_31", "test_32", "test_33", "test_34", "test_35", "test_36"]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "task_id": "b4-harbor-payment-capacity-p17908",
+  "order_id": 17908,
+  "total_mutants": 18,
+  "detected_mutants": 18,
+  "missed_mutants": 0,
+  "detection_rate": 1.0,
+  "threshold": 0.9,
+  "passed": true,
+  "elapsed_seconds": 10.737,
+  "mutants": [
+    {
+      "id": "MUT-01",
+      "milestone": "M1",
+      "file": "app/batch_ingest/service.py",
+      "description": "Batch ingest chunks multi-row INSERT by 1 row causing O(N) SQL regression (> 100 queries)",
+      "targeted_tests": "test_13",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-02",
+      "milestone": "M1",
+      "file": "app/batch_ingest/service.py",
+      "description": "Missing composite covering index idx_entries_merch_day_chan causes full table scan",
+      "targeted_tests": "test_14 or test_31",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-03",
+      "milestone": "M1",
+      "file": "app/batch_ingest/service.py",
+      "description": "Intra-batch duplicate idempotency_key filter disabled causing UNIQUE constraint failure or double insert",
+      "targeted_tests": "test_15",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-04",
+      "milestone": "M1",
+      "file": "app/batch_ingest/service.py",
+      "description": "Batch ingest skips inactive merchant check permitting cleared funds on frozen merchant",
+      "targeted_tests": "test_16",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-05",
+      "milestone": "M1",
+      "file": "app/batch_ingest/service.py",
+      "description": "Batch refund postings omit PLATFORM_FEE_REVENUE debit causing double-entry imbalance",
+      "targeted_tests": "test_17",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-06",
+      "milestone": "M1",
+      "file": "app/common/db.py",
+      "description": "Fee rounding truncates instead of half-up basis point integer cent formula",
+      "targeted_tests": "test_04 or test_12",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-07",
+      "milestone": "M2",
+      "file": "app/batch_ingest/service.py",
+      "description": "Batch ingest fails to update settlement_rollups table leaving materialized balances stale",
+      "targeted_tests": "test_19 or test_21",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-08",
+      "milestone": "M2",
+      "file": "app/rollup_ledger/service.py",
+      "description": "Single refund adds positive net_cents instead of subtracting in settlement_rollups",
+      "targeted_tests": "test_06 or test_21",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-09",
+      "milestone": "M2",
+      "file": "app/rollup_ledger/service.py",
+      "description": "rebuild_rollups omits DELETE before re-aggregating causing failure or duplicate sums",
+      "targeted_tests": "test_22",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-10",
+      "milestone": "M2",
+      "file": "app/rollup_ledger/service.py",
+      "description": "Conservation audit ignores debit-vs-credit imbalance in ledger_postings",
+      "targeted_tests": "test_23",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-11",
+      "milestone": "M2",
+      "file": "app/rollup_ledger/service.py",
+      "description": "Conservation audit ignores drift between clearing_entries and settlement_rollups",
+      "targeted_tests": "test_22",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-12",
+      "milestone": "M3",
+      "file": "app/admission/service.py",
+      "description": "Admission controller applies HEAVY_EXPORT token bucket to CORE_CLEARING dropping live payments",
+      "targeted_tests": "test_27",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-13",
+      "milestone": "M3",
+      "file": "app/admission/service.py",
+      "description": "Token bucket fails to cap refilled tokens at burst_capacity after idle period",
+      "targeted_tests": "test_29",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-14",
+      "milestone": "M3",
+      "file": "app/admission/service.py",
+      "description": "Retry-After header hardcodes 99s instead of exact deficit/refill ceiling",
+      "targeted_tests": "test_25 or test_26",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-15",
+      "milestone": "M3",
+      "file": "app/admission/service.py",
+      "description": "Token refill ignores VirtualClock advancement leaving bucket permanently empty",
+      "targeted_tests": "test_26",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-16",
+      "milestone": "M4",
+      "file": "app/capacity_probe/service.py",
+      "description": "Capacity stats omits 429 rejections from heavy_export_429 counter",
+      "targeted_tests": "test_31",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-17",
+      "milestone": "M4",
+      "file": "app/batch_ingest/service.py",
+      "description": "Batch ingest skips existing DB idempotency lookup allowing duplicate replay under concurrency",
+      "targeted_tests": "test_15 or test_34",
+      "exit_code": 1,
+      "detected": true
+    },
+    {
+      "id": "MUT-18",
+      "milestone": "M4",
+      "file": "app/capacity_probe/service.py",
+      "description": "Capacity stats reports 0 for p95_sql_count_batch hiding SQL budget regressions",
+      "targeted_tests": "test_31",
+      "exit_code": 1,
+      "detected": true
+    }
+  ]
+}

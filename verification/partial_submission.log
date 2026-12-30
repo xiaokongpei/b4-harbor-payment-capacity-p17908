@@ -1,0 +1,249 @@
+/Users/peixiaokong/.gemini/antigravity/scratch/.venv-adobs/lib/python3.12/site-packages/pytest_asyncio/plugin.py:208: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-8.3.4, pluggy-1.7.0 -- /Users/peixiaokong/.gemini/antigravity/scratch/.venv-adobs/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/peixiaokong/.gemini/antigravity/scratch/clawhunt-hq/agents/antigravity/orders/p17908_b4-harbor-payment-capacity
+plugins: asyncio-0.24.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, default_loop_scope=None
+collecting ... collected 36 items
+
+tests/test_outputs.py::test_01_baseline_healthz PASSED                   [  2%]
+tests/test_outputs.py::test_02_baseline_register_merchant PASSED         [  5%]
+tests/test_outputs.py::test_03_baseline_fee_bps_validation PASSED        [  8%]
+tests/test_outputs.py::test_04_baseline_single_payment_fee_and_net PASSED [ 11%]
+tests/test_outputs.py::test_05_baseline_double_entry_debit_equals_credit PASSED [ 13%]
+tests/test_outputs.py::test_06_baseline_refund_reverses_net_and_fee PASSED [ 16%]
+tests/test_outputs.py::test_07_baseline_idempotent_single_clearing PASSED [ 19%]
+tests/test_outputs.py::test_08_baseline_cutoff_channel_netting PASSED    [ 22%]
+tests/test_outputs.py::test_09_baseline_export_statements PASSED         [ 25%]
+tests/test_outputs.py::test_10_baseline_inactive_merchant_forbidden PASSED [ 27%]
+tests/test_outputs.py::test_11_baseline_missing_merchant_404 PASSED      [ 30%]
+tests/test_outputs.py::test_12_baseline_zero_fee_merchant PASSED         [ 33%]
+tests/test_outputs.py::test_13_m1_100_item_batch_eliminates_n_plus_1_within_12_sql_statements PASSED [ 36%]
+tests/test_outputs.py::test_14_m1_composite_covering_indexes_used_in_explain_query_plan PASSED [ 38%]
+tests/test_outputs.py::test_15_m1_batch_deduplicates_both_intra_payload_and_preexisting_keys PASSED [ 41%]
+tests/test_outputs.py::test_16_m1_batch_atomic_rollback_on_unknown_or_inactive_merchant PASSED [ 44%]
+tests/test_outputs.py::test_17_m1_batch_mixed_payments_and_refunds_double_entry_balanced PASSED [ 47%]
+tests/test_outputs.py::test_18_m1_clearing_batches_metadata_persisted_accurately PASSED [ 50%]
+tests/test_outputs.py::test_19_m2_merchant_balance_served_from_materialized_rollup_in_constant_sql PASSED [ 52%]
+tests/test_outputs.py::test_20_m2_cutoff_netting_served_from_materialized_rollup PASSED [ 55%]
+tests/test_outputs.py::test_21_m2_single_and_batch_interleaved_keep_rollup_exact PASSED [ 58%]
+tests/test_outputs.py::test_22_m2_rebuild_rollups_recovers_tampered_or_empty_rollup_table PASSED [ 61%]
+tests/test_outputs.py::test_23_m2_conservation_audit_detects_double_entry_imbalance PASSED [ 63%]
+tests/test_outputs.py::test_24_m2_multi_day_merchant_balance_aggregation PASSED [ 66%]
+tests/test_outputs.py::test_25_m3_heavy_export_throttled_with_429_and_retry_after_header FAILED [ 69%]
+tests/test_outputs.py::test_26_m3_virtual_clock_advance_replenishes_export_tokens_deterministically FAILED [ 72%]
+tests/test_outputs.py::test_27_m3_core_clearing_never_dropped_during_heavy_export_flood FAILED [ 75%]
+tests/test_outputs.py::test_28_m3_dynamic_export_limit_reconfiguration FAILED [ 77%]
+tests/test_outputs.py::test_29_m3_burst_tokens_capped_at_capacity_after_long_idle_window FAILED [ 80%]
+tests/test_outputs.py::test_30_m3_concurrent_export_flood_strictly_respects_burst_cap FAILED [ 83%]
+tests/test_outputs.py::test_31_m4_capacity_stats_tracks_sql_budgets_and_tier_counters FAILED [ 86%]
+tests/test_outputs.py::test_32_m4_in_service_16_thread_stress_probe_zero_drift FAILED [ 88%]
+tests/test_outputs.py::test_33_m4_external_16_thread_http_batch_and_refund_contention PASSED [ 91%]
+tests/test_outputs.py::test_34_m4_concurrent_duplicate_idempotency_storm_zero_double_credit PASSED [ 94%]
+tests/test_outputs.py::test_35_m4_cli_rebuild_audit_and_stress_entrypoints FAILED [ 97%]
+tests/test_outputs.py::test_36_m4_end_to_end_1000_tx_multi_cutoff_capacity_and_conservation FAILED [100%]
+
+=================================== FAILURES ===================================
+______ test_25_m3_heavy_export_throttled_with_429_and_retry_after_header _______
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_25_m3_heavy_export_thrott0')
+
+    def test_25_m3_heavy_export_throttled_with_429_and_retry_after_header(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path, burst=3, refill=0.5)  # 3 burst tokens, 1 token every 2 seconds
+        c.post("/v1/merchants", json={"merchant_id": "m_adm", "name": "Adm", "fee_bps": 50})
+        for _ in range(3):
+            assert c.get("/v1/exports/statements").status_code == 200
+    
+        # 4th immediate export must be rejected with HTTP 429 and Retry-After = 2
+        r4 = c.get("/v1/exports/statements")
+>       assert r4.status_code == 429
+E       assert 200 == 429
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_outputs.py:378: AssertionError
+_ test_26_m3_virtual_clock_advance_replenishes_export_tokens_deterministically _
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_26_m3_virtual_clock_advan0')
+
+    def test_26_m3_virtual_clock_advance_replenishes_export_tokens_deterministically(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path, burst=2, refill=0.5)  # 0.5 tokens/sec => 2000ms per token
+        assert c.get("/v1/exports/statements").status_code == 200
+        assert c.get("/v1/exports/statements").status_code == 200
+        blocked = c.get("/v1/exports/statements")
+>       assert blocked.status_code == 429 and int(blocked.headers["Retry-After"]) == 2
+E       assert (200 == 429)
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_outputs.py:387: AssertionError
+_______ test_27_m3_core_clearing_never_dropped_during_heavy_export_flood _______
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_27_m3_core_clearing_never0')
+
+    def test_27_m3_core_clearing_never_dropped_during_heavy_export_flood(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path, burst=2, refill=0.2)
+        c.post("/v1/merchants", json={"merchant_id": "m_prio", "name": "Prio", "fee_bps": 50})
+    
+        # Exhaust export bucket completely with 15 export flood calls
+        export_codes = [c.get("/v1/exports/statements").status_code for _ in range(15)]
+>       assert export_codes.count(200) == 2 and export_codes.count(429) == 13
+E       assert (15 == 2)
+E        +  where 15 = <built-in method count of list object at 0x10a4d5700>(200)
+E        +    where <built-in method count of list object at 0x10a4d5700> = [200, 200, 200, 200, 200, 200, ...].count
+
+tests/test_outputs.py:405: AssertionError
+_______________ test_28_m3_dynamic_export_limit_reconfiguration ________________
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_28_m3_dynamic_export_limi0')
+
+    def test_28_m3_dynamic_export_limit_reconfiguration(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path, burst=1, refill=1.0)
+        assert c.get("/v1/exports/statements").status_code == 200
+>       assert c.get("/v1/exports/statements").status_code == 429
+E       AssertionError: assert 200 == 429
+E        +  where 200 = <Response [200 OK]>.status_code
+E        +    where <Response [200 OK]> = get('/v1/exports/statements')
+E        +      where get = <starlette.testclient.TestClient object at 0x10a575ee0>.get
+
+tests/test_outputs.py:425: AssertionError
+______ test_29_m3_burst_tokens_capped_at_capacity_after_long_idle_window _______
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_29_m3_burst_tokens_capped0')
+
+    def test_29_m3_burst_tokens_capped_at_capacity_after_long_idle_window(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path, burst=2, refill=5.0)
+        # Advance clock by 1 hour; tokens must cap at burst=2, NOT accumulate 18,000 tokens!
+        c.post("/v1/clock/advance", json={"delta_ms": 3_600_000})
+        assert c.get("/v1/exports/statements").status_code == 200
+        assert c.get("/v1/exports/statements").status_code == 200
+>       assert c.get("/v1/exports/statements").status_code == 429
+E       AssertionError: assert 200 == 429
+E        +  where 200 = <Response [200 OK]>.status_code
+E        +    where <Response [200 OK]> = get('/v1/exports/statements')
+E        +      where get = <starlette.testclient.TestClient object at 0x10a6189b0>.get
+
+tests/test_outputs.py:441: AssertionError
+________ test_30_m3_concurrent_export_flood_strictly_respects_burst_cap ________
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_30_m3_concurrent_export_f0')
+
+    def test_30_m3_concurrent_export_flood_strictly_respects_burst_cap(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path, burst=3, refill=0.01)
+    
+        def _hit(_: int) -> int:
+            return c.get("/v1/exports/statements").status_code
+    
+        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+            codes = list(pool.map(_hit, range(20)))
+    
+>       assert codes.count(200) == 3
+E       assert 20 == 3
+E        +  where 20 = <built-in method count of list object at 0x10a47a840>(200)
+E        +    where <built-in method count of list object at 0x10a47a840> = [200, 200, 200, 200, 200, 200, ...].count
+
+tests/test_outputs.py:453: AssertionError
+________ test_31_m4_capacity_stats_tracks_sql_budgets_and_tier_counters ________
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_31_m4_capacity_stats_trac0')
+
+    def test_31_m4_capacity_stats_tracks_sql_budgets_and_tier_counters(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path, burst=1, refill=0.1)
+        c.post("/v1/merchants", json={"merchant_id": "m_st", "name": "St", "fee_bps": 50})
+        items = [{"idempotency_key": f"st_{i}", "merchant_id": "m_st", "channel": "ALIPAY", "amount_cents": 1000} for i in range(40)]
+        assert c.post("/v1/clearing/batch", json={"batch_id": "b_st", "cutoff_day": "2026-12-30", "items": items}).status_code == 200
+        assert c.get("/v1/merchants/m_st/balance").status_code == 200
+        assert c.get("/v1/exports/statements").status_code == 200
+>       assert c.get("/v1/exports/statements").status_code == 429
+E       AssertionError: assert 200 == 429
+E        +  where 200 = <Response [200 OK]>.status_code
+E        +    where <Response [200 OK]> = get('/v1/exports/statements')
+E        +      where get = <starlette.testclient.TestClient object at 0x10a62c560>.get
+
+tests/test_outputs.py:466: AssertionError
+___________ test_32_m4_in_service_16_thread_stress_probe_zero_drift ____________
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_32_m4_in_service_16_threa0')
+
+    def test_32_m4_in_service_16_thread_stress_probe_zero_drift(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path)
+        r = c.post("/v1/capacity/stress-probe", json={"workers": 16, "batches": 24, "items_per_batch": 25})
+>       assert r.status_code == 200
+E       assert 501 == 200
+E        +  where 501 = <Response [501 Not Implemented]>.status_code
+
+tests/test_outputs.py:481: AssertionError
+_____________ test_35_m4_cli_rebuild_audit_and_stress_entrypoints ______________
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_35_m4_cli_rebuild_audit_a0')
+
+    def test_35_m4_cli_rebuild_audit_and_stress_entrypoints(tmp_path: pathlib.Path) -> None:
+        import subprocess
+        import sys
+    
+        db_file = tmp_path / "cli_pay.sqlite3"
+        app_root = pathlib.Path(__file__).resolve().parents[1] / "environment"
+        import os
+        ws = pathlib.Path(os.environ.get("WORKSPACE_DIR", str(app_root)))
+        env = dict(os.environ, PYTHONPATH=str(ws))
+    
+        p1 = subprocess.run(
+            [sys.executable, "-m", "app.cli", "--db", str(db_file), "stress-probe", "--workers", "8", "--batches", "8", "--items", "10"],
+            env=env, capture_output=True, text=True,
+        )
+>       assert p1.returncode == 0
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/peixiaokong/.gemini/antigravity/scratch/.venv-adobs/bin/python', '-m', 'app.cli', '--db', '/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_35_m4_cli_rebuild_audit_a0/cli_pay.sqlite3', 'stress-probe', '--workers', '8', '--batches', '8', '--items', '10'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/harbor_p17908_verify.LRmsTi/partial_ws/app/cli.py", line 44, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File "/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/harbor_p17908_verify.LRmsTi/partial_ws/app/cli.py", line 35, in main\n    res = CapacityStressVerifier(db_path, clk).run_concurrent_stress_probe(args.workers, args.batches, args.items)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/harbor_p17908_verify.LRmsTi/partial_ws/app/capacity_probe/service.py", line 28, in run_concurrent_stress_probe\n    raise NotImplementedError("16-thread concurrent capacity stress probe not implemented in baseline")\nNotImplementedError: 16-thread concurrent capacity stress probe not implemented in baseline\n').returncode
+
+tests/test_outputs.py:564: AssertionError
+_____ test_36_m4_end_to_end_1000_tx_multi_cutoff_capacity_and_conservation _____
+
+tmp_path = PosixPath('/private/var/folders/2k/3f7f4m4s3k96qncvq40b97dh0000gn/T/pytest-of-peixiaokong/pytest-303/test_36_m4_end_to_end_1000_tx_0')
+
+    def test_36_m4_end_to_end_1000_tx_multi_cutoff_capacity_and_conservation(tmp_path: pathlib.Path) -> None:
+        c, _, _ = _setup(tmp_path, burst=2, refill=0.5)
+        for m in range(6):
+            c.post("/v1/merchants", json={"merchant_id": f"em_{m}", "name": f"EM{m}", "fee_bps": 45 + m * 15})
+    
+        for b in range(10):
+            cday = f"2026-12-{20 + (b % 5)}"
+            items = [
+                {
+                    "idempotency_key": f"e2e_{b}_{i}",
+                    "merchant_id": f"em_{i % 6}",
+                    "channel": ["ALIPAY", "WECHAT", "UNIONPAY"][i % 3],
+                    "entry_type": "REFUND" if i % 10 == 9 else "PAYMENT",
+                    "amount_cents": 1500 + i * 19,
+                }
+                for i in range(100)
+            ]
+            r = c.post("/v1/clearing/batch", json={"batch_id": f"e2e_b_{b}", "cutoff_day": cday, "items": items})
+            assert r.status_code == 200 and int(r.headers["X-SQL-Count"]) <= 12
+    
+        cons = c.get("/v1/ledger/conservation").json()
+        assert cons["conserved"] is True and cons["drift_cents"] == 0
+        stats = c.get("/v1/capacity/stats").json()
+>       assert stats["p95_sql_count_batch"] <= 12 and stats["core_clearing_429"] == 0
+E       KeyError: 'p95_sql_count_batch'
+
+tests/test_outputs.py:595: KeyError
+=============================== warnings summary ===============================
+../../../../../.venv-adobs/lib/python3.12/site-packages/starlette/testclient.py:40
+  /Users/peixiaokong/.gemini/antigravity/scratch/.venv-adobs/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_outputs.py::test_25_m3_heavy_export_throttled_with_429_and_retry_after_header
+FAILED tests/test_outputs.py::test_26_m3_virtual_clock_advance_replenishes_export_tokens_deterministically
+FAILED tests/test_outputs.py::test_27_m3_core_clearing_never_dropped_during_heavy_export_flood
+FAILED tests/test_outputs.py::test_28_m3_dynamic_export_limit_reconfiguration
+FAILED tests/test_outputs.py::test_29_m3_burst_tokens_capped_at_capacity_after_long_idle_window
+FAILED tests/test_outputs.py::test_30_m3_concurrent_export_flood_strictly_respects_burst_cap
+FAILED tests/test_outputs.py::test_31_m4_capacity_stats_tracks_sql_budgets_and_tier_counters
+FAILED tests/test_outputs.py::test_32_m4_in_service_16_thread_stress_probe_zero_drift
+FAILED tests/test_outputs.py::test_35_m4_cli_rebuild_audit_and_stress_entrypoints
+FAILED tests/test_outputs.py::test_36_m4_end_to_end_1000_tx_multi_cutoff_capacity_and_conservation
+=================== 10 failed, 26 passed, 1 warning in 1.31s ===================
